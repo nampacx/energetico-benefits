@@ -16,13 +16,23 @@ There is no test runner configured — `lint` and a manual `build` are the only 
 
 ## Architecture
 
-Frontend-only React SPA (React 18 + Vite + Tailwind + React Router v6). There is **no backend and no persistence** — all data lives in React state seeded from `src/data/mockData.js`, so every change is lost on page reload. Treat `mockData.js` as the single source of truth for the domain: `ROLES`, `mockUsers`, `mockDiscounts`, `CATEGORIES`, and `demoSessions`.
+React 18 SPA (Vite + Tailwind + React Router v6). The domain seed data lives in `src/data/mockData.js`: `ROLES`, `mockUsers`, `mockDiscounts`, `CATEGORIES`, and `demoSessions`.
+
+### Data access: the `src/api/` layer
+
+All reads/writes go through the async API in `src/api/`, never through fetch or mock data directly:
+
+- **`api/index.js`** exposes a single `api` object (`listUsers`, `createUser`, `login`, `listDiscounts`, `createDiscount`, …). It picks the implementation once, based on the `VITE_API_BASE_URL` env var.
+- **`api/client.js`** — the real HTTP implementation (`request()` fetch wrapper + Bearer `setAuthToken`). `USE_MOCK` is true when `VITE_API_BASE_URL` is unset.
+- **`api/mock.js`** — an in-memory mock backend (mutable copy of the seed data, ~200ms latency, returns deep clones). Used when no base URL is configured, so the app runs with no server.
+
+To wire a real backend: set `VITE_API_BASE_URL` (see `.env.example`) and implement the routes listed in `api/index.js` (`POST /auth/login`, `GET/POST /users`, `PATCH/DELETE /users/:id`, and the `/discounts` equivalents). Each endpoint must return the same shape the mock returns — `login` returns `{ user, token }`.
 
 ### State: everything flows through AppContext
 
-`src/context/AppContext.jsx` is the entire application store. `AppProvider` holds the `currentUser`, `users`, and `discounts` arrays in `useState` and exposes all mutations (login/logout, profile, user management, discount CRUD) plus derived flags (`isAdmin`/`isPublisher`/`isUser`) and helpers (`getPublisherDiscounts`, `getActiveDiscounts`). Components read and mutate state exclusively via the `useApp()` hook — there is no other data layer, no fetching, no reducers. When adding a feature, add its state/actions here rather than lifting local state into components.
+`src/context/AppContext.jsx` is the application store and the only caller of `api`. `AppProvider` loads `users` + `discounts` once via `useEffect`, holds them (plus `currentUser`, `loading`, `error`) in `useState`, and exposes **async** mutations that call `api` then update the cache. Derived getters (`getDiscount`, `getPublisherDiscounts`, `getActiveDiscounts`) read synchronously from that cached state, so components stay simple. Read/mutate exclusively via `useApp()`; add new state/actions here. The three role pages gate their content on `loading`/`error` (see `components/shared/Loading.jsx`).
 
-Auth is a mock: `login(role)` looks up a fixed session in `demoSessions[role]` — there are no credentials. IDs for new records are generated as `` `u${Date.now()}` `` / `` `d${Date.now()}` ``.
+Auth is still a mock login: `login(role)` returns a fixed session for `demoSessions[role]` — no credentials. Mock IDs are `` `u${Date.now()}` `` / `` `d${Date.now()}` `` (a real backend assigns its own).
 
 ### Routing: role determines the entire app shell
 

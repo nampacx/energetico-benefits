@@ -1,89 +1,114 @@
-import { createContext, useContext, useState } from 'react';
-import { mockUsers, mockDiscounts, demoSessions, ROLES } from '../data/mockData';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { ROLES } from '../data/mockData';
+import { api, setAuthToken } from '../api';
 
 const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
-  const [users, setUsers] = useState(mockUsers);
-  const [discounts, setDiscounts] = useState(mockDiscounts);
+  const [users, setUsers] = useState([]);
+  const [discounts, setDiscounts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // ── Initial load ────────────────────────────────────────────────────────
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const [nextUsers, nextDiscounts] = await Promise.all([
+          api.listUsers(),
+          api.listDiscounts(),
+        ]);
+        if (!active) return;
+        setUsers(nextUsers);
+        setDiscounts(nextDiscounts);
+      } catch (err) {
+        if (active) setError(err.message ?? 'Failed to load data');
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // ── Auth ──────────────────────────────────────────────────────────────────
-  function login(role) {
-    setCurrentUser(demoSessions[role]);
+  async function login(role) {
+    const { user, token } = await api.login(role);
+    setAuthToken(token);
+    setCurrentUser(user);
+    return user;
   }
 
   function logout() {
+    setAuthToken(null);
     setCurrentUser(null);
   }
 
   // ── Profile ───────────────────────────────────────────────────────────────
-  function updateProfile(updates) {
-    setUsers((prev) =>
-      prev.map((u) => (u.id === currentUser.id ? { ...u, ...updates } : u))
-    );
-    setCurrentUser((prev) => ({ ...prev, ...updates }));
+  async function updateProfile(updates) {
+    const updated = await api.updateUser(currentUser.id, updates);
+    setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
+    setCurrentUser((prev) => ({ ...prev, ...updated }));
+    return updated;
   }
 
   // ── User management (admin) ───────────────────────────────────────────────
-  function addUser(userData) {
-    const newUser = {
-      id: `u${Date.now()}`,
-      createdAt: new Date().toISOString().split('T')[0],
-      active: true,
-      avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${userData.name}`,
-      ...userData,
-    };
+  async function addUser(userData) {
+    const newUser = await api.createUser(userData);
     setUsers((prev) => [...prev, newUser]);
     return newUser;
   }
 
-  function updateUser(id, updates) {
-    setUsers((prev) =>
-      prev.map((u) => (u.id === id ? { ...u, ...updates } : u))
-    );
+  async function updateUser(id, updates) {
+    const updated = await api.updateUser(id, updates);
+    setUsers((prev) => prev.map((u) => (u.id === id ? updated : u)));
+    return updated;
   }
 
-  function deleteUser(id) {
+  async function deleteUser(id) {
+    await api.deleteUser(id);
     setUsers((prev) => prev.filter((u) => u.id !== id));
+    // Mirror the server-side cascade so the UI stays in sync without a refetch.
     setDiscounts((prev) => prev.filter((d) => d.publisherId !== id));
   }
 
   function setUserActive(id, active) {
-    updateUser(id, { active });
+    return updateUser(id, { active });
   }
 
   function assignRole(id, role) {
-    updateUser(id, { role });
+    return updateUser(id, { role });
   }
 
   // ── Discounts ─────────────────────────────────────────────────────────────
-  function addDiscount(discountData) {
+  async function addDiscount(discountData) {
     const publisher = users.find((u) => u.id === currentUser.id);
-    const newDiscount = {
-      id: `d${Date.now()}`,
+    const payload = {
       publisherId: currentUser.id,
       publisherName: publisher?.name ?? currentUser.name,
       publisherAvatar: publisher?.avatar ?? currentUser.avatar,
-      publishedAt: new Date().toISOString().split('T')[0],
-      active: true,
       ...discountData,
     };
+    const newDiscount = await api.createDiscount(payload);
     setDiscounts((prev) => [newDiscount, ...prev]);
     return newDiscount;
   }
 
-  function updateDiscount(id, updates) {
-    setDiscounts((prev) =>
-      prev.map((d) => (d.id === id ? { ...d, ...updates } : d))
-    );
+  async function updateDiscount(id, updates) {
+    const updated = await api.updateDiscount(id, updates);
+    setDiscounts((prev) => prev.map((d) => (d.id === id ? updated : d)));
+    return updated;
   }
 
-  function deleteDiscount(id) {
+  async function deleteDiscount(id) {
+    await api.deleteDiscount(id);
     setDiscounts((prev) => prev.filter((d) => d.id !== id));
   }
 
-  // ── Derived helpers ───────────────────────────────────────────────────────
+  // ── Derived helpers (read from the local cache) ─────────────────────────────
   function getDiscount(id) {
     return discounts.find((d) => d.id === id) ?? null;
   }
@@ -106,6 +131,8 @@ export function AppProvider({ children }) {
         currentUser,
         users,
         discounts,
+        loading,
+        error,
         isAdmin,
         isPublisher,
         isUser,
