@@ -99,6 +99,7 @@ export default function PublisherDiscountFeed() {
             <DiscountCard
               key={d.id}
               discount={d}
+              to={`/publisher/discounts/${d.id}`}
               actions={
                 <>
                   <button

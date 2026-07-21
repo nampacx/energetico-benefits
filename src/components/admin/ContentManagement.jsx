@@ -95,6 +95,7 @@ export default function ContentManagement() {
             <DiscountCard
               key={d.id}
               discount={d}
+              to={`/admin/content/${d.id}`}
               actions={
                 <>
                   <button

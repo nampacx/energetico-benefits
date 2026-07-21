@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { ROLES } from '../../data/mockData';
+import ProfileModal from '../shared/ProfileModal';
 
 const roleColors = {
   [ROLES.ADMIN]: 'bg-purple-600',
@@ -15,6 +17,7 @@ const roleLabels = {
 
 export default function Navbar({ title, children }) {
   const { currentUser, logout } = useApp();
+  const [showProfile, setShowProfile] = useState(false);
 
   return (
     <nav className="bg-white border-b border-gray-200 sticky top-0 z-40">
@@ -23,11 +26,13 @@ export default function Navbar({ title, children }) {
           {/* Logo + title */}
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-green-500 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">E</span>
-              </div>
+              <img
+                src="/energetico.jpg"
+                alt="Energetico"
+                className="w-8 h-8 rounded-lg object-cover"
+              />
               <span className="font-bold text-gray-900 text-lg hidden sm:block">
-                Energetico
+                Energetico <span className="text-green-600">Benefits</span>
               </span>
             </div>
             {title && (
@@ -54,11 +59,17 @@ export default function Navbar({ title, children }) {
                   {roleLabels[currentUser.role]}
                 </span>
               </div>
-              <img
-                src={currentUser.avatar}
-                alt={currentUser.name}
-                className="w-9 h-9 rounded-full bg-gray-100 border border-gray-200"
-              />
+              <button
+                onClick={() => setShowProfile(true)}
+                className="rounded-full ring-offset-2 hover:ring-2 hover:ring-blue-400 transition-shadow"
+                title="Edit profile"
+              >
+                <img
+                  src={currentUser.avatar}
+                  alt={currentUser.name}
+                  className="w-9 h-9 rounded-full bg-gray-100 border border-gray-200"
+                />
+              </button>
               <button
                 onClick={logout}
                 className="text-sm text-gray-500 hover:text-gray-900 transition-colors ml-1"
@@ -83,6 +94,8 @@ export default function Navbar({ title, children }) {
           )}
         </div>
       </div>
+
+      {showProfile && <ProfileModal onClose={() => setShowProfile(false)} />}
     </nav>
   );
 }

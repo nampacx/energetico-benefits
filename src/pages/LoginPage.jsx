@@ -57,9 +57,11 @@ export default function LoginPage() {
       {/* Hero */}
       <div className="text-center mb-12">
         <div className="flex items-center justify-center gap-3 mb-4">
-          <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-green-400 rounded-xl flex items-center justify-center shadow-lg">
-            <span className="text-white font-black text-xl">E</span>
-          </div>
+          <img
+            src="/energetico.jpg"
+            alt="Energetico"
+            className="w-12 h-12 rounded-xl object-cover shadow-lg"
+          />
           <h1 className="text-4xl font-black text-white tracking-tight">
             Energetico <span className="text-green-400">Benefits</span>
           </h1>

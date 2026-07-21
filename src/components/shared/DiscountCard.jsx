@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
-export default function DiscountCard({ discount, actions }) {
+export default function DiscountCard({ discount, actions, to }) {
   const [imgIdx, setImgIdx] = useState(0);
   const images = discount.images ?? [];
 
@@ -8,16 +9,28 @@ export default function DiscountCard({ discount, actions }) {
   const isUpcoming =
     discount.startDate && new Date(discount.startDate) > new Date();
 
+  // When `to` is provided, wrap children in a Link; otherwise render inline.
+  const Clickable = ({ className, children }) =>
+    to ? (
+      <Link to={to} className={className}>
+        {children}
+      </Link>
+    ) : (
+      <div className={className}>{children}</div>
+    );
+
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow">
       {/* Image carousel */}
       {images.length > 0 ? (
         <div className="relative h-48 bg-gray-100">
-          <img
-            src={images[imgIdx]}
-            alt={discount.title}
-            className="w-full h-full object-cover"
-          />
+          <Clickable className="block w-full h-full">
+            <img
+              src={images[imgIdx]}
+              alt={discount.title}
+              className="w-full h-full object-cover"
+            />
+          </Clickable>
           {images.length > 1 && (
             <div className="absolute bottom-2 right-2 flex gap-1">
               {images.map((_, i) => (
@@ -51,9 +64,9 @@ export default function DiscountCard({ discount, actions }) {
           </div>
         </div>
       ) : (
-        <div className="h-32 bg-gradient-to-br from-blue-100 to-green-100 flex items-center justify-center">
+        <Clickable className="h-32 bg-gradient-to-br from-blue-100 to-green-100 flex items-center justify-center">
           <span className="text-4xl">🏷️</span>
-        </div>
+        </Clickable>
       )}
 
       <div className="p-4">
@@ -72,9 +85,11 @@ export default function DiscountCard({ discount, actions }) {
           )}
         </div>
 
-        <h3 className="font-semibold text-gray-900 mb-1 line-clamp-2">
-          {discount.title}
-        </h3>
+        <Clickable className="block">
+          <h3 className="font-semibold text-gray-900 mb-1 line-clamp-2 hover:text-blue-600 transition-colors">
+            {discount.title}
+          </h3>
+        </Clickable>
         <p className="text-sm text-gray-500 line-clamp-3 mb-3">
           {discount.description}
         </p>

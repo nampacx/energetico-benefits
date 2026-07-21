@@ -84,6 +84,10 @@ export function AppProvider({ children }) {
   }
 
   // ── Derived helpers ───────────────────────────────────────────────────────
+  function getDiscount(id) {
+    return discounts.find((d) => d.id === id) ?? null;
+  }
+
   function getPublisherDiscounts(publisherId) {
     return discounts.filter((d) => d.publisherId === publisherId);
   }
@@ -116,6 +120,7 @@ export function AppProvider({ children }) {
         addDiscount,
         updateDiscount,
         deleteDiscount,
+        getDiscount,
         getPublisherDiscounts,
         getActiveDiscounts,
       }}
