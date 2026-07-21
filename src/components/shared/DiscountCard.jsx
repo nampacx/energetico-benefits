@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { sanitizeImgSrc } from '../../utils/sanitize';
 
 export default function DiscountCard({ discount, actions }) {
   const [imgIdx, setImgIdx] = useState(0);
@@ -14,7 +15,7 @@ export default function DiscountCard({ discount, actions }) {
       {images.length > 0 ? (
         <div className="relative h-48 bg-gray-100">
           <img
-            src={images[imgIdx]}
+            src={sanitizeImgSrc(images[imgIdx])}
             alt={discount.title}
             className="w-full h-full object-cover"
           />
@@ -60,7 +61,7 @@ export default function DiscountCard({ discount, actions }) {
         {/* Publisher info */}
         <div className="flex items-center gap-2 mb-2">
           <img
-            src={discount.publisherAvatar}
+            src={sanitizeImgSrc(discount.publisherAvatar)}
             alt={discount.publisherName}
             className="w-6 h-6 rounded-full bg-gray-100"
           />

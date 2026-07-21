@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CATEGORIES } from '../../data/mockData';
+import { sanitizeImgSrc } from '../../utils/sanitize';
 
 const EMPTY_DISCOUNT = {
   title: '',
@@ -157,7 +158,7 @@ export default function DiscountForm({ initial, onSave, onCancel }) {
             {form.images.map((img, i) => (
               <div key={i} className="relative group">
                 <img
-                  src={img}
+                  src={sanitizeImgSrc(img)}
                   alt={`img-${i}`}
                   className="w-20 h-20 object-cover rounded-lg border border-gray-200"
                 />

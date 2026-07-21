@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { sanitizeImgSrc } from '../../utils/sanitize';
 
 export default function ProfileEditor({ user, onSave, onCancel }) {
   const [form, setForm] = useState({
@@ -20,7 +21,7 @@ export default function ProfileEditor({ user, onSave, onCancel }) {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="flex items-center gap-4 mb-4">
         <img
-          src={form.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${form.name}`}
+          src={sanitizeImgSrc(form.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(form.name)}`)}
           alt={form.name}
           className="w-16 h-16 rounded-full bg-gray-100 border-2 border-gray-200"
         />

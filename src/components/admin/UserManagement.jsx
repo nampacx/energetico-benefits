@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { ROLES } from '../../data/mockData';
+import { sanitizeImgSrc } from '../../utils/sanitize';
 
 const roleBadge = {
   [ROLES.ADMIN]: 'badge-admin',
@@ -155,7 +156,7 @@ export default function UserManagement() {
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       <img
-                        src={u.avatar}
+                        src={sanitizeImgSrc(u.avatar)}
                         alt={u.name}
                         className="w-8 h-8 rounded-full bg-gray-100"
                       />

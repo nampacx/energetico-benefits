@@ -1,5 +1,6 @@
 import { useApp } from '../../context/AppContext';
 import { ROLES } from '../../data/mockData';
+import { sanitizeImgSrc } from '../../utils/sanitize';
 
 const roleColors = {
   [ROLES.ADMIN]: 'bg-purple-600',
@@ -55,7 +56,7 @@ export default function Navbar({ title, children }) {
                 </span>
               </div>
               <img
-                src={currentUser.avatar}
+                src={sanitizeImgSrc(currentUser.avatar)}
                 alt={currentUser.name}
                 className="w-9 h-9 rounded-full bg-gray-100 border border-gray-200"
               />
