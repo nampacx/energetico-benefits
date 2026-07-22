@@ -27,7 +27,7 @@ export default function Navbar({ title, children }) {
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
               <img
-                src="/energetico.jpg"
+                src={`${import.meta.env.BASE_URL}energetico.jpg`}
                 alt="Energetico"
                 className="w-8 h-8 rounded-lg object-cover"
               />

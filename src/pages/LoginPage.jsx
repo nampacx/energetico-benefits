@@ -65,7 +65,7 @@ export default function LoginPage() {
       <div className="relative text-center mb-12">
         <div className="flex justify-center mb-6">
           <img
-            src="/energetico.jpg"
+            src={`${import.meta.env.BASE_URL}energetico.jpg`}
             alt="Energetico — Administrare Condominii"
             className="w-40 h-40 md:w-48 md:h-48 rounded-3xl object-cover bg-white shadow-xl shadow-primary-500/10 ring-1 ring-gray-100"
           />
