@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import DiscountCard from '../shared/DiscountCard';
-import DiscountForm from '../shared/DiscountForm';
 import { CATEGORIES } from '../../data/mockData';
 
 export default function ContentManagement() {
   const { discounts, updateDiscount, deleteDiscount } = useApp();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
-  const [editingDiscount, setEditingDiscount] = useState(null);
 
   const filtered = discounts.filter((d) => {
     const matchSearch =
@@ -26,27 +24,9 @@ export default function ContentManagement() {
     }
   }
 
-  function handleSaveEdit(form) {
-    updateDiscount(editingDiscount.id, form);
-    setEditingDiscount(null);
-  }
-
   return (
     <div>
       <h1 className="text-2xl font-bold text-gray-900 mb-6">Content Management</h1>
-
-      {editingDiscount && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-6 overflow-y-auto max-h-[90vh]">
-            <h2 className="text-lg font-bold text-gray-900 mb-5">Edit Discount</h2>
-            <DiscountForm
-              initial={editingDiscount}
-              onSave={handleSaveEdit}
-              onCancel={() => setEditingDiscount(null)}
-            />
-          </div>
-        </div>
-      )}
 
       {/* Filters */}
       <div className="flex gap-3 mb-6 flex-wrap">
@@ -107,12 +87,6 @@ export default function ContentManagement() {
                     }`}
                   >
                     {d.active ? 'Deactivate' : 'Activate'}
-                  </button>
-                  <button
-                    onClick={() => setEditingDiscount(d)}
-                    className="text-xs px-3 py-1.5 rounded-lg font-medium bg-blue-100 text-blue-700 hover:bg-blue-200 transition-colors"
-                  >
-                    Edit
                   </button>
                   <button
                     onClick={() => handleDelete(d.id)}
